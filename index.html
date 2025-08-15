@@ -325,3 +325,35 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Place Order</title>
+</head>
+<body>
+  <h1>Restaurant Order</h1>
+  <form id="orderForm">
+    <input type="text" name="name" placeholder="Your Name" required><br>
+    <input type="text" name="item" placeholder="Food Item" required><br>
+    <input type="number" name="quantity" placeholder="Quantity" required><br>
+    <button type="submit">Place Order</button>
+  </form>
+
+  <script>
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const order = Object.fromEntries(formData.entries());
+
+      const response = await fetch("http://localhost:5000/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+
+      const result = await response.json();
+      alert(result.message);
+    });
+  </script>
+</body>
+</html>
