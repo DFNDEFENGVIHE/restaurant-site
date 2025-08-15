@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shivam Punjabi Menu</title>
+  <style>
+    :root{
+      --bg:#0b0c2a; --card:#1a1c3d; --acc1:#2bb8ff; --acc2:#0066ff; --txt:#ffffff; --muted:#9aa0b4;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,Helvetica,sans-serif}
+    header{padding:28px 16px;text-align:center}
+    header h1{margin:0;font-size:40px;letter-spacing:2px}
+    header .sub{margin-top:8px;display:inline-block;background:var(--acc1);padding:8px 18px;border-radius:10px;font-weight:700}
+
+    .wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid #2a2e52;border-radius:14px;overflow:hidden}
+    .card h3{margin:0;padding:12px 14px;background:#223;letter-spacing:.5px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-top:1px solid #333;padding:10px;text-align:left;font-size:14px}
+    th{background:#202347;position:sticky;top:0}
+    td.price{text-align:right;width:80px}
+    td.act{text-align:right;width:120px}
+    .btn{padding:6px 10px;border:none;border-radius:8px;background:linear-gradient(90deg,var(--acc1),var(--acc2));color:#fff;cursor:pointer}
+    .btn:hover{opacity:.9}
+    .btn.small{padding:4px 8px;font-size:12px}
+
+    .cart{margin-top:26px;background:var(--card);border:1px solid #2a2e52;border-radius:14px;padding:16px}
+    .cart h2{margin:0 0 10px 0}
+    .cart table td.qty{white-space:nowrap;width:140px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#202347;color:#d8def3;font-size:13px}
+    .totals{display:flex;justify-content:flex-end;gap:18px;align-items:center;margin-top:12px}
+    .checkout{padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,var(--acc1),var(--acc2));text-decoration:none;color:#fff;font-weight:700}
+    .muted{color:var(--muted)}
+
+    details.dev{max-width:1100px;margin:24px auto 40px;background:#121536;border:1px dashed #3a3f7a;border-radius:12px;padding:12px}
+    details.dev summary{cursor:pointer}
+    pre{white-space:pre-wrap;background:#0f1230;border-radius:8px;padding:10px;overflow:auto}
+
+    @media (max-width:560px){header h1{font-size:30px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SHIVAM PUNAJBI</h1>
+    <div class="sub">WAGHODIA ROAD BRANCH!</div>
+  </header>
+
+  <div class="wrap">
+    <!-- MENU -->
+    <div class="grid" id="menuGrid"></div>
+
+    <!-- CART -->
+    <div class="cart" id="cartBox">
+      <h2>Cart</h2>
+      <table style="width:100%">
+        <thead>
+          <tr><th style="width:50%">Item</th><th class="qty">Qty</th><th class="price">Price</th><th class="act">Action</th></tr>
+        </thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+      <div class="totals">
+        <span class="pill" id="itemsCount">0 items</span>
+        <strong id="subtotal">Subtotal: ₹0</strong>
+        <a id="payLink" class="checkout" href="#" target="_blank" rel="noopener">Pay with Google Pay</a>
+      </div>
+      <div class="muted" style="margin-top:8px">Payment UPI ID: dhruv1027c@okaxis</div>
+    </div>
+  </div>
+
+  <!-- Developer tests -->
+  <details class="dev">
+    <summary>Developer Tests (click to run)</summary>
+    <button class="btn small" onclick="window.__runTests && window.__runTests()">Run Tests</button>
+    <pre id="testOut" class="muted"></pre>
+  </details>
+
+  <script>
+    // Wrap everything in an IIFE to avoid leaking globals and duplicate declarations
+    (() => {
+      // ---- Data -------------------------------------------------------------------
+      // NOTE: Some items from your image were hard to read. I've filled everything
+      // I could clearly identify. Please confirm ambiguous ones and I'll correct them.
+      const MENU = {
+        "VEGETABLE": [
+          { n:"Alu Masala", p:145 },
+          { n:"Alu Palak", p:150 },
+          { n:"Alu Mutter", p:150 },
+          { n:"Alu Tamatar", p:150 },
+          { n:"Palak Mutter", p:150 },
+          { n:"Tamatar Masala", p:150 },
+          { n:"Tamatar Mutter", p:150 },
+          { n:"Chana Masala", p:150 },
+          { n:"Mix Vegetable", p:160 },
+          { n:"Veg. Butter Masala", p:170 },
+          { n:"Veg. Kadhai", p:170 },
+          { n:"Veg. Jaipuri", p:170 },
+          { n:"Veg. Kolhapuri", p:170 },
+          { n:"Kaju Masala", p:180 }
+        ],
+        "PANEER": [
+          { n:"Paneer Tikka Masala", p:160 },
+          { n:"Paneer Butter Masala", p:170 },
+          { n:"Paneer Bhurji", p:160 },
+          { n:"Shahi Paneer", p:160 },
+          { n:"Kaju Paneer", p:200 },
+          { n:"Kaju Bhurji", p:200 },
+          { n:"Palak Paneer", p:160 },
+          { n:"Chana Paneer", p:160 },
+          { n:"Mutter Paneer", p:160 },
+          { n:"Capsicum Paneer", p:170 },
+          { n:"Paneer Kadhai", p:170 },
+          { n:"Dry Paneer Tikka", p:200 },
+          { n:"Dry Paneer with Cheese (Dry)", p:260 },
+          { n:"Dry Paneer Bhurji", p:260 }
+        ],
+        "CHEESE": [
+          { n:"Cheese Butter Masala", p:180 },
+          { n:"Cheese Paneer Masala", p:200 },
+          { n:"Cheese Paneer Kadhai", p:200 },
+          { n:"Cheese Kaju", p:250 },
+          { n:"Shivam Special", p:250 },
+          { n:"Cheese Palak Paneer", p:200 }
+        ],
+        "DAL": [
+          { n:"Dal Fry", p:120 },
+          { n:"Tamater Dal Fry", p:130 },
+          { n:"Butter Dal Fry", p:140 },
+          { n:"Tadka Dal", p:140 },
+          { n:"Dal Moglai", p:140 }
+        ],
+        "RICE": [
+          { n:"Plain Rice", p:120 },
+          { n:"Jira Rice", p:130 },
+          { n:"Veg. Pulav", p:140 },
+          { n:"Veg. Pulav Biriyani", p:160 },
+          { n:"Haidrabadi Biriyani", p:160 },
+          { n:"Cheese Pulav", p:180 },
+          { n:"Paneer Pulav", p:180 },
+          { n:"Cheese Pul. Biriyani", p:220 },
+          { n:"Kaju Pulav", p:200 }
+        ],
+        "ROTI": [
+          { n:"Chapati (Fulka)", p:11 },
+          { n:"Butter Roti", p:13 },
+          { n:"Rosted Papad", p:10 },
+          { n:"Chas (Buttermilk)", p:20 },
+          { n:"Cold Drink", p:20 }
+        ]
+      };
+
+      // ---- State (private to this IIFE) -------------------------------------------
+      const state = {
+        items: {}, // map key -> { name, price, qty }
+        get total(){
+          return Object.values(this.items).reduce((s, it) => s + it.price * it.qty, 0);
+        },
+        get count(){
+          return Object.values(this.items).reduce((s, it) => s + it.qty, 0);
+        }
+      };
+
+      // ---- Rendering ---------------------------------------------------------------
+      const menuGrid = document.getElementById('menuGrid');
+      const cartBody = document.getElementById('cartBody');
+      const subtotalEl = document.getElementById('subtotal');
+      const countEl = document.getElementById('itemsCount');
+      const payLink = document.getElementById('payLink');
+
+      function renderMenu(){
+        menuGrid.innerHTML = '';
+        for(const [cat, list] of Object.entries(MENU)){
+          const card = document.createElement('div');
+          card.className = 'card';
+          const h = document.createElement('h3');
+          h.textContent = cat;
+          card.appendChild(h);
+          const table = document.createElement('table');
+          const thead = document.createElement('thead');
+          thead.innerHTML = '<tr><th>Item</th><th class="price">Price</th><th class="act">Action</th></tr>';
+          table.appendChild(thead);
+          const tb = document.createElement('tbody');
+          list.forEach(({n,p}) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${n}</td><td class="price">₹${p}</td>`;
+            const act = document.createElement('td');
+            act.className = 'act';
+            const btn = document.createElement('button');
+            btn.className = 'btn small';
+            btn.textContent = 'Add';
+            btn.addEventListener('click', () => addToCart(n, p));
+            act.appendChild(btn);
+            tr.appendChild(act);
+            tb.appendChild(tr);
+          });
+          table.appendChild(tb);
+          card.appendChild(table);
+          menuGrid.appendChild(card);
+        }
+      }
+
+      function renderCart(){
+        cartBody.innerHTML = '';
+        for(const key of Object.keys(state.items)){
+          const {name, price, qty} = state.items[key];
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${name}</td>`;
+          // qty ctrls
+          const qtyTd = document.createElement('td');
+          qtyTd.className = 'qty';
+          const minus = document.createElement('button'); minus.className = 'btn small'; minus.textContent = '-';
+          const plus = document.createElement('button'); plus.className = 'btn small'; plus.textContent = '+';
+          const span = document.createElement('span'); span.style.margin = '0 8px'; span.textContent = qty;
+          minus.addEventListener('click', () => updateQty(name, -1));
+          plus.addEventListener('click', () => updateQty(name, +1));
+          qtyTd.append(minus, span, plus);
+          tr.appendChild(qtyTd);
+
+          const priceTd = document.createElement('td'); priceTd.className = 'price'; priceTd.textContent = `₹${price*qty}`; tr.appendChild(priceTd);
+
+          const act = document.createElement('td'); act.className = 'act';
+          const rm = document.createElement('button'); rm.className = 'btn small'; rm.textContent = 'Remove';
+          rm.addEventListener('click', () => removeItem(name));
+          act.appendChild(rm);
+          tr.appendChild(act);
+
+          cartBody.appendChild(tr);
+        }
+        subtotalEl.textContent = `Subtotal: ₹${state.total}`;
+        countEl.textContent = `${state.count} item${state.count!==1?'s':''}`;
+        // update UPI link with amount
+        const upi = buildUpiLink(state.total);
+        payLink.href = upi;
+      }
+
+      function buildUpiLink(amount){
+        const params = new URLSearchParams({
+          pa:'dhruv1027c@okaxis', // payee VPA
+          pn:'Shivam Punjabi',
+          am:String(amount),
+          cu:'INR',
+          tn:'Order from Shivam Punjabi'
+        });
+        return `upi://pay?${params.toString()}`;
+      }
+
+      // ---- Actions ----------------------------------------------------------------
+      function addToCart(name, price){
+        const key = name.toLowerCase();
+        if(!state.items[key]) state.items[key] = { name, price, qty: 0 };
+        state.items[key].qty += 1;
+        renderCart();
+      }
+
+      function updateQty(name, delta){
+        const key = name.toLowerCase();
+        const it = state.items[key];
+        if(!it) return;
+        it.qty += delta;
+        if(it.qty <= 0) delete state.items[key];
+        renderCart();
+      }
+
+      function removeItem(name){
+        const key = name.toLowerCase();
+        delete state.items[key];
+        renderCart();
+      }
+
+      // Expose minimal API for inline dev tests only
+      window.addToCart = addToCart; // optional: allows future inline usage if needed
+
+      // ---- Render initial UI -------------------------------------------------------
+      renderMenu();
+      renderCart();
+
+      // ---- Developer Tests ---------------------------------------------------------
+      window.__runTests = function(){
+        const out = document.getElementById('testOut');
+        const logs = [];
+        function log(msg){ logs.push(msg); }
+        function assertEq(actual, expected, msg){ if(actual!==expected){ throw new Error(`${msg} -> expected ${expected}, got ${actual}`);} else { log('✓ ' + msg); } }
+
+        // backup state
+        const backup = JSON.parse(JSON.stringify(state.items));
+        try{
+          // Test 1: initial total 0
+          state.items = {}; renderCart();
+          assertEq(state.total, 0, 'Initial total is 0');
+
+          // Test 2: add Alu Masala (145)
+          addToCart('Alu Masala',145);
+          assertEq(state.total, 145, 'Add single item updates total');
+
+          // Test 3: quantity increments
+          addToCart('Chapati (Fulka)',11); // once
+          addToCart('Chapati (Fulka)',11); // twice
+          assertEq(state.items['chapati (fulka)'].qty, 2, 'Quantity increments correctly');
+          assertEq(state.total, 145 + 22, 'Total sums multiple quantities');
+
+          // Test 4: decrement quantity
+          updateQty('Chapati (Fulka)', -1);
+          assertEq(state.items['chapati (fulka)'].qty, 1, 'Decrement works');
+
+          // Test 5: remove item
+          removeItem('Chapati (Fulka)');
+          assertEq(state.items['chapati (fulka)'], undefined, 'Remove item works');
+
+          // Test 6: UPI link includes amount
+          const link = buildUpiLink(state.total);
+          if(!link.includes(`am=${state.total}`)) throw new Error('UPI link missing amount'); else log('✓ UPI link contains amount');
+
+          out.textContent = logs.join('\n');
+        }catch(e){
+          out.textContent = (logs.join('\n') + "\n✗ " + e.message);
+        }finally{
+          // restore
+          state.items = backup; renderCart();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
